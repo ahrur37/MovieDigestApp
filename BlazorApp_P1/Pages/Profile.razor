@@ -1,0 +1,70 @@
+﻿@page "/profile"
+@using BlazorApp_P1.ApiRequest.Model
+@using BlazorApp_P1.ApiRequest.Services
+
+<h1>Профиль</h1>
+
+
+@if (isLoading)
+{
+    <p>Загрузка данных...</p>
+    
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">@errorMessage</div>
+    }
+}
+else
+{
+    <table class="table table-bordered">
+        <thead class="alert-dark">
+        <tr>
+            <th>Email</th>
+            <th>Имя</th>
+            <th>Описание</th>
+            <th>Пароль</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>@profile.Email</td>
+            <td>@profile.Name</td>
+            <td>@profile.Description</td>
+            <td>@profile.Password</td>
+        </tr>
+        </tbody>
+    </table>
+}
+
+
+@code {
+    private bool isLoading = true;
+    private ProfileData? profile;
+    private string errorMessage;
+    [Inject] ApiRequestService ApiRequest { get; set; }
+    
+    protected override async Task OnInitializedAsync()
+    {
+        await GetUserProfile();
+    }
+    
+    private async Task GetUserProfile()
+    {
+        var result = await ApiRequest.GetUserProfile();
+
+        if (result != null && result.Status && result.Email != null && result.Description != null && result.Password != null && result.Name != null)
+        {
+            profile = new ProfileData();
+            profile.Email = result.Email;
+            profile.Description = result.Description;
+            profile.Password = result.Password;
+            profile.Name = result.Name;
+        }
+        else
+        {
+            errorMessage = result?.Message ?? "Ошибка загрузки профиля";
+        }
+        isLoading = false;
+        StateHasChanged();
+    }
+}

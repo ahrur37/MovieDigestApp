@@ -1,0 +1,101 @@
+﻿@using BlazorApp_P1.ApiRequest.Services
+@inject AuthStateService AuthState
+@inject NavigationManager Nav
+
+<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">BlazorApp_P1</a>
+    </div>
+</div>
+
+<div class="nav-scrollable">
+    <nav class="nav flex-column">
+        @if (AuthState.IsAuthenticated)
+        {
+            if (AuthState.IsAdmin)
+            {
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="profile">
+                        <span class="bi bi-box-arrow-in-right" aria-hidden="true"></span> Профиль
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="admin">
+                        <span class="bi bi-box-arrow-in-right" aria-hidden="true"></span> Пользователи
+                    </NavLink>
+                </div>
+                
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="Film">
+                        <span class="bi bi-box-arrow-in-right" aria-hidden="true"></span> Фильмы
+                    </NavLink>
+                </div>
+                
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="AddNewFilm">
+                        <span class="bi bi-box-arrow-in-right" aria-hidden="true"></span> Добавить фильм
+                    </NavLink>
+                </div>
+            }
+            else
+            {
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="profile">
+                        <span class="bi bi-box-arrow-in-right" aria-hidden="true"></span> Профиль
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="Film">
+                        <span class="bi bi-box-arrow-in-right" aria-hidden="true"></span> Фильмы
+                    </NavLink>
+                </div>
+            }
+            
+            <button @onclick="Logout" class="logout-btn-matched">Выйти</button>
+        }
+        else
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="login">
+                    <span class="bi bi-box-arrow-in-right" aria-hidden="true"></span> Login
+                </NavLink>
+            </div>
+        }
+        
+    </nav>
+</div>
+
+<style>
+    .logout-btn-matched {
+        width: 87%;
+        margin: auto;
+        padding: 12px 28px;
+        background: linear-gradient(135deg, #7a7aa0 0%, #6a6a90 90%);
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .logout-btn-matched:hover {
+        background: linear-gradient(135deg, #6a6a90 0%, #5a5a80 100%);
+    }
+</style>
+
+@code {
+    
+    protected override async Task OnInitializedAsync()
+    {
+        AuthState.OnAuthStateChanged += StateHasChanged;
+        await AuthState.InitializeAsync();
+        Nav.NavigateTo("/login");
+    }
+
+    private async Task Logout()
+    {
+        await AuthState.Logout();
+        Nav.NavigateTo("/");
+    }
+}

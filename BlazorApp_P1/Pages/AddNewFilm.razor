@@ -1,0 +1,279 @@
+﻿@page "/AddNewFilm"
+@using BlazorApp_P1.ApiRequest.Model
+@using BlazorApp_P1.ApiRequest.Services
+
+@* 🎨 Заголовок с кнопкой Назад *@
+<div style="
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f0f0f0;
+">
+    <button @onclick="GoBack" type="button" style="
+        padding: 10px 16px;
+        background: #6c757d;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: opacity 0.2s;
+    "
+            onmouseover="this.style.opacity='0.9'"
+            onmouseout="this.style.opacity='1'">
+        ← Назад
+    </button>
+    <h3 style="margin: 0; color: #1a1a1a; font-weight: 600;">➕ Добавление нового фильма</h3>
+</div>
+
+@* 📦 Карточка формы *@
+<div style="
+    background: #fff;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    max-width: 520px;
+    margin: 0 auto;
+">
+    <form>
+        @* Название *@
+        <div style="margin-bottom: 20px;">
+            <label style="
+                display: block;
+                margin-bottom: 8px;
+                font-weight: 500;
+                color: #333;
+                font-size: 14px;
+            ">
+                🎬 Название фильма
+            </label>
+            <input type="text" @bind="filmShort.NameFilm" style="
+                width: 100%;
+                padding: 12px 16px;
+                border: 2px solid #e0e0e0;
+                border-radius: 10px;
+                font-size: 15px;
+                transition: border-color 0.2s;
+                box-sizing: border-box;
+            "
+                   onfocus="this.style.borderColor='#667eea'"
+                   onblur="this.style.borderColor='#e0e0e0'" />
+        </div>
+
+        @* Описание *@
+        <div style="margin-bottom: 20px;">
+            <label style="
+                display: block;
+                margin-bottom: 8px;
+                font-weight: 500;
+                color: #333;
+                font-size: 14px;
+            ">
+                📝 Описание
+            </label>
+            <textarea @bind="filmShort.DescriptionFilm" rows="3" style="
+                width: 100%;
+                padding: 12px 16px;
+                border: 2px solid #e0e0e0;
+                border-radius: 10px;
+                font-size: 15px;
+                resize: vertical;
+                transition: border-color 0.2s;
+                box-sizing: border-box;
+                font-family: inherit;
+            "
+                      onfocus="this.style.borderColor='#667eea'"
+                      onblur="this.style.borderColor='#e0e0e0'"></textarea>
+        </div>
+
+        @* Дата и Рейтинг в одну строку *@
+        <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+            <div style="flex: 1;">
+                <label style="
+                    display: block;
+                    margin-bottom: 8px;
+                    font-weight: 500;
+                    color: #333;
+                    font-size: 14px;
+                ">
+                    📅 Дата выхода
+                </label>
+                <input type="date" @bind="filmShort.DateFilm" style="
+                    width: 100%;
+                    padding: 12px 16px;
+                    border: 2px solid #e0e0e0;
+                    border-radius: 10px;
+                    font-size: 15px;
+                    transition: border-color 0.2s;
+                    box-sizing: border-box;
+                "
+                       onfocus="this.style.borderColor='#667eea'"
+                       onblur="this.style.borderColor='#e0e0e0'" />
+            </div>
+            <div style="flex: 1;">
+                <label style="
+                    display: block;
+                    margin-bottom: 8px;
+                    font-weight: 500;
+                    color: #333;
+                    font-size: 14px;
+                ">
+                    ⭐ Рейтинг
+                </label>
+                <input type="number" @bind="filmShort.Rating" min="0" max="10" style="
+                    width: 100%;
+                    padding: 12px 16px;
+                    border: 2px solid #e0e0e0;
+                    border-radius: 10px;
+                    font-size: 15px;
+                    transition: border-color 0.2s;
+                    box-sizing: border-box;
+                "
+                       onfocus="this.style.borderColor='#667eea'"
+                       onblur="this.style.borderColor='#e0e0e0'" />
+            </div>
+        </div>
+
+        @* Жанр *@
+        <div style="flex: 1; min-width: 150px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; font-size: 13px;">🎭 Жанр</label>
+            <select value="@selectedGenre" @onchange="OnGenreChanged" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; box-sizing: border-box; background: white;">
+                <option value="">Все жанры</option>
+                @if (uniqueGenres != null && uniqueGenres.Any())
+                {
+                    foreach (var genre in uniqueGenres)
+                    {
+                        <option value="@genre">@genre</option>
+                    }
+                }
+                else
+                {
+                    <option disabled value="">Жанры загружаются...</option>
+                }
+            </select>
+        </div>
+
+        @* Ссылка на изображение *@
+        <div style="margin-bottom: 25px;">
+            <label style="
+                display: block;
+                margin-bottom: 8px;
+                font-weight: 500;
+                color: #333;
+                font-size: 14px;
+            ">
+                🖼️ Ссылка на постер
+            </label>
+            <input type="text" @bind="filmShort.ImageFilm" placeholder="https://..." style="
+                width: 100%;
+                padding: 12px 16px;
+                border: 2px solid #e0e0e0;
+                border-radius: 10px;
+                font-size: 14px;
+                transition: border-color 0.2s;
+                box-sizing: border-box;
+                color: #666;
+            "
+                   onfocus="this.style.borderColor='#667eea'"
+                   onblur="this.style.borderColor='#e0e0e0'" />
+
+            @* Превью, если ссылка валидная *@
+            @if (!string.IsNullOrEmpty(filmShort.ImageFilm) && filmShort.ImageFilm.StartsWith("http"))
+            {
+                <div style="margin-top: 12px;">
+                    <img src="@filmShort.ImageFilm"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='block'"
+                         style="width: 100px; height: 150px; object-fit: cover; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);" />
+                    <p style="display: none; color: #dc3545; font-size: 13px; margin-top: 8px;">
+                        ⚠️ Не удалось загрузить изображение
+                    </p>
+                </div>
+            }
+        </div>
+
+        @* Кнопка создания *@
+        <button @onclick="CreateNewFilm" type="button" style="
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        "
+                onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 20px rgba(102,126,234,0.4)'"
+                onmouseout="this.style.transform='none'; this.style.boxShadow='none'">
+            🎬 Создать фильм
+        </button>
+    </form>
+</div>
+
+@code {
+    private FilmShort filmShort = new FilmShort();
+
+    [Inject] ApiRequestService ApiRequest { get; set; }
+    [Inject] NavigationManager Navigation { get; set; }
+    [Inject] AuthStateService AuthState { get; set; }
+    private List<FilmShort>? films;
+    
+    private string selectedGenre = "";
+    private GenreResponse GenreResponses;
+    private List<string> uniqueGenres = new();  
+    
+    protected override async Task OnInitializedAsync()
+    {
+        if (!AuthState.IsAdmin)
+        {
+            Navigation.NavigateTo("/profile");
+        }
+        
+        var result = await ApiRequest.GetAllFilms();
+        
+        films = result.Data ?? new List<FilmShort>();
+        
+        uniqueGenres = films
+            .Where(f => !string.IsNullOrEmpty(f.GenreName))
+            .Select(f => f.GenreName!.Trim())  
+            .Distinct()
+            .ToList();
+        
+        foreach (var genre in uniqueGenres)
+        {
+            Console.WriteLine($"  - {genre}");
+        }
+        
+        StateHasChanged();
+    }
+    
+    public async Task CreateNewFilm()
+    {
+        filmShort.GenreName = selectedGenre;
+        var addUser = await ApiRequest.CreateNewFilm(filmShort);
+        if(!addUser.Status) return;
+        GoBack();
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/Film");
+    }
+    
+    private async void OnGenreChanged(ChangeEventArgs e)
+    {
+        selectedGenre = e.Value?.ToString() ?? "";
+    
+        filmShort.GenreName = selectedGenre;
+    }
+}

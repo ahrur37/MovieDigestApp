@@ -1,0 +1,61 @@
+﻿@page "/reg"
+@using BlazorApp_P1.ApiRequest.Model
+@using BlazorApp_P1.ApiRequest.Services
+
+<h1>Регистрация</h1>
+
+<div class="d-flex align-items-center h-custom-2 px-5 ms-xl-4 mt-5 pt-5 pt-xl-0 mt-xl-n5">
+    <form style="width: 23rem;">
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-danger">@errorMessage</div>
+        }
+
+        <div class="form-outline mb-4">
+            <label class="form-label" for="email">Email</label>
+            <input type="email" @bind="@_registerRequest.Email" id="email" class="form-control form-control-lg" />
+        </div>
+
+        <div class="form-outline mb-4">
+            <label class="form-label" for="password">Password</label>
+            <input type="text" @bind="@_registerRequest.Password" id="password" class="form-control form-control-lg" />
+        </div>
+
+        <div class="form-outline mb-4">
+            <label class="form-label" for="password">Name</label>
+            <input type="text" @bind="@_registerRequest.Name" id="name" class="form-control form-control-lg" />
+        </div>
+
+        <div class="form-outline mb-4">
+            <label class="form-label" for="password">Description</label>
+            <input type="text" @bind="@_registerRequest.Description" id="description" class="form-control form-control-lg" />
+        </div>
+
+        <div class="pt-1 mb-4">
+            <button class="btn btn-info btn-lg btn-block" @onclick="RegisterUser" type="button">Зарегистрироваться</button>
+        </div>
+
+    </form>
+</div>
+
+
+@code {
+    [Inject] ApiRequestService apiRequest { get; set; }
+    [Inject] NavigationManager _navigationManager { get; set; }
+    private RegisterRequest _registerRequest = new RegisterRequest();
+    private string errorMessage = "";
+
+    public async Task RegisterUser()
+    {
+        var result = await apiRequest.RegisterAsync(_registerRequest);
+        if (result.status)
+        {
+            _navigationManager.NavigateTo("/login");
+        }
+        else
+        {
+            errorMessage = result.message;
+        }
+    }
+}
